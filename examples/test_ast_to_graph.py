@@ -7,17 +7,23 @@ import pandas as pd
 
 # Complete structural AST JSON dataset matching your exact structure
 dataset_df = pd.read_csv(f"../experiments/folio/data/folio_ast_test.csv")
-premises_ast = dataset_df["Premises - CLIF"].iloc[36]
-conclusion_ast = dataset_df["Conclusions - CLIF"].iloc[36]
+premises_ast = dataset_df["Premises - CGIF"].iloc[36]
+conclusion_ast = dataset_df["Conclusions - CGIF"].iloc[36]
 # replace single quotes with double quotes to make it valid JSON
 premises_ast = premises_ast.replace("'", '"')
 conclusion_ast = conclusion_ast.replace("'", '"')
 # add conlusion as a child to premises dict
 premises_ast = json.loads(premises_ast)
 conclusion_ast = json.loads(conclusion_ast)
-premises_ast["children"].append(conclusion_ast["children"][0]["children"][0])
+print("*** PREMISES AST:\n", json.dumps(premises_ast))
+print("*** CONCLUSION AST:\n", json.dumps(conclusion_ast))
+#premises_ast["children"].append(conclusion_ast["children"][0]["children"][0])
+premises_ast["children"][0]["children"].append(conclusion_ast["children"][0]["children"][0])
 premises_ast = premises_ast["children"][0]  # get the first child of premises as the root of the AST
 ast_data = premises_ast
+print("*** FINAL AST:\n", json.dumps(premises_ast))
+print("*******",conclusion_ast["children"][0])
+print("*******",conclusion_ast["children"][0]["children"][0])
 
 def extract_text(node):
     """Recursively processes specific sub-tokens to rebuild logic strings."""
@@ -153,8 +159,13 @@ def ast_to_syllogism_graph(ast_dict):
       if not isinstance(node, dict):
         return
       ntype = node.get("type")
-      if ntype == "quantifier":
-        q_text = get_node_text(node)
+      if ntype == "quantifier" or ntype == "plus" or ntype == "minus":
+        if ntype == "plus":
+          q_text = "+" 
+        elif ntype == "minus":
+          q_text = "-"
+        else:
+          q_text = get_node_text(node)
         if q_text:
           quantifier_label = add_merged_node(q_text, "quantifier")
           G.add_edge(parent_graph_node, quantifier_label)
