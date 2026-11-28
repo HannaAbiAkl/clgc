@@ -304,7 +304,7 @@ class FOLSyllogism(Notation):
     __GRAMMARS = {
         "fol": __FOL_BNF_GRAMMAR,
         "tfl": __TFL_BNF_GRAMMAR,
-        "tfl+": __TFLPLUS_BNF_GRAMMAR,
+        "tflplus": __TFLPLUS_BNF_GRAMMAR,
         "clif": __CLIF_BNF_GRAMMAR,
         "cgif": __CGIF_BNF_GRAMMAR,
         "clingo": __CLINGO_BNF_GRAMMAR,
@@ -641,7 +641,7 @@ class FOLSyllogism(Notation):
                 symbols.append(fol_string[i+1])
             elif fol_string[i] == "⊕":
                 custom_cgif_string += "^"
-            elif fol_string[i] == "→":
+            elif fol_string[i] == "→" or fol_string[i] == "↔" or fol_string[i] == "⟷":
                 custom_cgif_string += "-:"
             elif fol_string[i] == "¬":
                 custom_cgif_string += "not"
@@ -908,8 +908,13 @@ class FOLSyllogism(Notation):
                 if not isinstance(node, dict):
                     return
                 ntype = node.get("type")
-                if ntype == "quantifier":
-                    q_text = get_node_text(node)
+                if ntype == "quantifier" or ntype == "plus" or ntype == "minus":
+                    if ntype == "plus":
+                        q_text = "+"
+                    elif ntype == "minus":
+                        q_text = "-"
+                    else:
+                        q_text = get_node_text(node)
                     if q_text:
                         quantifier_label = add_merged_node(q_text, "quantifier")
                         G.add_edge(parent_graph_node, quantifier_label)

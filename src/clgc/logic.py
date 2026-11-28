@@ -277,7 +277,7 @@ def fol_to_clingo(fol_string):
       symbols.append(fol_string[i+1])
     elif fol_string[i] == "⊕":
       custom_cgif_string += "^"
-    elif fol_string[i] == "→":
+    elif fol_string[i] == "→" or fol_string[i] == "↔" or fol_string[i] == "⟷":
       custom_cgif_string += "-:"
     elif fol_string[i] == "¬":
       custom_cgif_string += "not"
